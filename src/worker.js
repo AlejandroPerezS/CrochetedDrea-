@@ -29,7 +29,9 @@ const SCHEMA_STATEMENTS=[
   "CREATE TABLE IF NOT EXISTS store_products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, category TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', price_cents INTEGER NOT NULL DEFAULT 0 CHECK (price_cents >= 0), stock_quantity INTEGER NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0), image_path TEXT NOT NULL DEFAULT '', is_featured INTEGER NOT NULL DEFAULT 0 CHECK (is_featured IN (0,1)), is_published INTEGER NOT NULL DEFAULT 1 CHECK (is_published IN (0,1)), sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
   "CREATE INDEX IF NOT EXISTS idx_store_products_public ON store_products (is_published, is_featured DESC, sort_order ASC, id DESC)",
   "CREATE TABLE IF NOT EXISTS availability (date TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('available','full','blocked')), order_count INTEGER NOT NULL DEFAULT 0 CHECK (order_count >= 0), notes TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
-  "CREATE INDEX IF NOT EXISTS idx_availability_date ON availability (date)"
+  "CREATE INDEX IF NOT EXISTS idx_availability_date ON availability (date)",
+  "CREATE TABLE IF NOT EXISTS store_visits (visit_id TEXT PRIMARY KEY NOT NULL, source TEXT NOT NULL, visited_at INTEGER NOT NULL DEFAULT (unixepoch())) WITHOUT ROWID",
+  "CREATE INDEX IF NOT EXISTS idx_store_visits_time_source ON store_visits (visited_at, source)"
 ];
 let schemaReadyPromise=null;
 async function ensureSchema(env){
@@ -139,6 +141,83 @@ async function diagnostics(r,env){
   result.ok=result.database&&result.r2;return json(result);
 }
 
-async function api(r,env,p){if(p==="/api/health")return json({ok:true,service:"A Crocheted Dream",adminConfigured:Boolean(env.ADMIN_USERNAME&&env.ADMIN_PASSWORD&&env.ADMIN_SESSION_SECRET),databaseConfigured:Boolean(env.DB),imageStorageConfigured:Boolean(env.PRODUCT_IMAGES)});if(p==="/api/products")return publicProducts(r,env);if(p==="/api/home-feature")return homeFeature(r,env);if(p==="/api/availability")return publicAvailability(r,env);if(p==="/api/admin/login")return login(r,env);if(p==="/api/admin/logout")return logout(r);if(p==="/api/admin/session")return session(r,env);if(p==="/api/admin/products")return adminProducts(r,env);if(p==="/api/admin/images")return upload(r,env);if(p==="/api/admin/availability")return adminAvailability(r,env);if(p==="/api/admin/diagnostics")return diagnostics(r,env);const m=p.match(/^\/api\/admin\/products\/(\d+)$/);if(m)return adminProduct(r,env,m[1]);return json({error:"API route not found."},{status:404})}
+const trafficChannels = [
+  { name: "WhatsApp", tags: ["whatsapp", "wa"], hosts: ["whatsapp.com", "wa.me", "com.whatsapp", "com.whatsapp.w4b"] },
+  { name: "Instagram", tags: ["instagram", "ig"], hosts: ["instagram.com", "instagr.am", "com.instagram.android"] },
+  { name: "Messenger", tags: ["messenger"], hosts: ["messenger.com", "m.me", "com.facebook.orca"] },
+  { name: "Facebook", tags: ["facebook", "fb"], hosts: ["facebook.com", "fb.com", "fb.me", "com.facebook.katana", "com.facebook.lite"] },
+  { name: "TikTok", tags: ["tiktok"], hosts: ["tiktok.com", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill"] },
+  { name: "Pinterest", tags: ["pinterest"], hosts: ["pinterest.com", "pin.it"] },
+  { name: "YouTube", tags: ["youtube", "yt"], hosts: ["youtube.com", "youtu.be", "com.google.android.youtube"] },
+  { name: "Threads", tags: ["threads"], hosts: ["threads.com", "threads.net"] },
+  { name: "X", tags: ["x", "twitter"], hosts: ["x.com", "t.co", "twitter.com"] },
+  { name: "Linktree", tags: ["linktree"], hosts: ["linktr.ee"] },
+  { name: "Google", tags: ["google"], hosts: ["google.com", "com.google.android.googlequicksearchbox"] },
+  { name: "Bing", tags: ["bing"], hosts: ["bing.com"] },
+  { name: "Email", tags: ["email", "newsletter"], hosts: [] }
+];
+
+function trafficSource(tag, host) {
+  // A source deliberately supplied on a shared link takes priority over a redirector.
+  const channel = trafficChannels.find(item => item.tags.includes(tag));
+  if (channel) return channel.name;
+  if (/^[a-z][a-z0-9_-]{0,31}$/.test(tag)) return tag;
+  const referringChannel = trafficChannels.find(item =>
+    item.hosts.some(domain => host === domain || host.endsWith("." + domain))
+  );
+  if (referringChannel) return referringChannel.name;
+  if (/(^|\.)google\.(?:[a-z]{2}|(?:com|co)\.[a-z]{2})$/.test(host)) return "Google";
+  if (/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(host)) return host;
+  return host ? "Other referrals" : "Direct or unknown";
+}
+
+async function recordVisit(r, env) {
+  if (r.method !== "POST") return method(["POST"]);
+  if (r.headers.get("Origin") !== new URL(r.url).origin) {
+    return json({error: "Invalid request origin."}, {status: 403});
+  }
+  if (Number(r.headers.get("Content-Length")) > 1024) {
+    return json({error: "Visit data is too large."}, {status: 413});
+  }
+  const ignoredAgent = /bot\b|crawler|spider|facebookexternalhit|meta-externalagent|meta-externalfetcher|WhatsApp\/[^\s]+\s[AIN]\b/i;
+  if (ignoredAgent.test(r.headers.get("User-Agent") || "")) return json({ok: true});
+  let visit;
+  try { visit = await body(r); }
+  catch { return json({error: "Invalid visit data."}, {status: 400}); }
+  if (typeof visit?.id !== "string" || !/^[0-9a-f]{32}$/.test(visit.id)) {
+    return json({error: "Invalid visit ID."}, {status: 400});
+  }
+  const host = clean(visit.host, 253).toLowerCase().replace(/^www\.|\.$/g, "");
+  const ownHost = new URL(r.url).hostname.toLowerCase().replace(/^www\./, "");
+  if (host === ownHost || host === "crocheteddream.com") return json({ok: true});
+  const source = trafficSource(clean(visit.tag, 64).toLowerCase(), host);
+  await ensureSchema(env);
+  await env.DB.prepare(
+    "INSERT INTO store_visits (visit_id, source) VALUES (?, ?) ON CONFLICT (visit_id) DO NOTHING"
+  ).bind(visit.id, source).run();
+  return json({ok: true});
+}
+
+async function adminTraffic(r, env) {
+  const auth = await requireAdmin(r, env);
+  if (auth) return auth;
+  if (r.method !== "GET") return method(["GET"]);
+  const days = new URL(r.url).searchParams.get("days") || "7";
+  if (!["1", "7", "30", "all"].includes(days)) {
+    return json({error: "Choose a valid reporting period."}, {status: 400});
+  }
+  const since = days === "all" ? 0 : Math.floor(Date.now() / 1000) - Number(days) * 86400;
+  await ensureSchema(env);
+  const {results} = await env.DB.prepare(
+    "SELECT source, COUNT(*) AS visits, MAX(visited_at) AS lastVisit FROM store_visits " +
+    "WHERE visited_at >= ? GROUP BY source ORDER BY visits DESC, lastVisit DESC, source"
+  ).bind(since).all();
+  return json({sources: results});
+}
+
+async function api(r,env,p){
+  if(p==="/api/traffic/visit")return recordVisit(r,env);
+  if(p==="/api/admin/traffic")return adminTraffic(r,env);
+  if(p==="/api/health")return json({ok:true,service:"A Crocheted Dream",adminConfigured:Boolean(env.ADMIN_USERNAME&&env.ADMIN_PASSWORD&&env.ADMIN_SESSION_SECRET),databaseConfigured:Boolean(env.DB),imageStorageConfigured:Boolean(env.PRODUCT_IMAGES)});if(p==="/api/products")return publicProducts(r,env);if(p==="/api/home-feature")return homeFeature(r,env);if(p==="/api/availability")return publicAvailability(r,env);if(p==="/api/admin/login")return login(r,env);if(p==="/api/admin/logout")return logout(r);if(p==="/api/admin/session")return session(r,env);if(p==="/api/admin/products")return adminProducts(r,env);if(p==="/api/admin/images")return upload(r,env);if(p==="/api/admin/availability")return adminAvailability(r,env);if(p==="/api/admin/diagnostics")return diagnostics(r,env);const m=p.match(/^\/api\/admin\/products\/(\d+)$/);if(m)return adminProduct(r,env,m[1]);return json({error:"API route not found."},{status:404})}
 async function asset(r,env,p){const res=await env.ASSETS.fetch(r),h=new Headers(res.headers);h.set("X-Content-Type-Options","nosniff");h.set("Referrer-Policy","strict-origin-when-cross-origin");h.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");h.set("X-Frame-Options","SAMEORIGIN");if(p==="/admin"||p.startsWith("/admin/")){h.set("Cache-Control","no-store");h.set("X-Robots-Tag","noindex, nofollow, noarchive")}return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h})}
 export default{async fetch(r,env){const u=new URL(r.url),p=u.pathname.length>1?u.pathname.replace(/\/+$/,""):u.pathname;try{if(p.startsWith("/api/"))return await api(r,env,p);if(p.startsWith(IMAGE_ROUTE))return await image(r,env,p);return asset(r,env,p)}catch(e){console.error(e);return p.startsWith("/api/")?json({error:"Internal server error."},{status:500}):asset(r,env,p)}}};

@@ -151,5 +151,40 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 loadFeature();loadProducts();
 })();
 </script>
+<script>
+(() => {
+  const navigation = performance.getEntriesByType("navigation")[0];
+  if (window.top !== window.self || ["reload", "back_forward"].includes(navigation?.type)) return;
+
+  let host = "";
+  if (document.referrer) {
+    try { host = new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, ""); }
+    catch { /* A browser may expose an opaque referrer. */ }
+  }
+  if (host === location.hostname.toLowerCase().replace(/^www\./, "")) return;
+  const rawTag = new URLSearchParams(location.search).get("utm_source") || "";
+  const tag = /^[a-z][a-z0-9_-]{0,31}$/i.test(rawTag) ? rawTag.toLowerCase() : "";
+
+  function recordWhenVisible() {
+    if (document.visibilityState !== "visible" || document.prerendering) return;
+    document.removeEventListener("visibilitychange", recordWhenVisible);
+    document.removeEventListener("prerenderingchange", recordWhenVisible);
+    // Each landing gets a fresh ID. The store never reuses it across visits.
+    const random = crypto.getRandomValues(new Uint8Array(16));
+    const id = Array.from(random, byte => byte.toString(16).padStart(2, "0")).join("");
+    fetch("/api/traffic/visit", {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "origin",
+      keepalive: true,
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id, host, tag})
+    }).catch(() => {});
+  }
+  document.addEventListener("visibilitychange", recordWhenVisible);
+  document.addEventListener("prerenderingchange", recordWhenVisible);
+  recordWhenVisible();
+})();
+</script>
 </body>
 </html>
