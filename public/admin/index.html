@@ -16,6 +16,26 @@
 .main{padding:26px}.top{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}.top h1{font-size:2.7rem;margin:0;color:var(--purple)}.top p{margin:3px 0 0;color:var(--muted)}.badge{padding:9px 12px;border-radius:999px;background:#e9f3ed;color:var(--green);font-size:.72rem;font-weight:900}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px}.panel{background:white;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 12px 36px rgba(57,43,49,.045)}.panel h3{font-size:1.8rem;margin:0 0 4px}.panel>p{margin:0 0 18px;color:var(--muted);font-size:.83rem}.fields{display:grid;gap:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px}.field label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:900}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#fff;font:600 .87rem Nunito,sans-serif;color:var(--ink);outline:0}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--rose)}.checks{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem}.buttons{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:999px;padding:11px 15px;background:white;color:var(--ink);font:800 .78rem Nunito,sans-serif;cursor:pointer}.btn.primary{background:var(--purple);border-color:var(--purple);color:white}.btn.danger{color:var(--danger)}.status{min-height:18px;font-size:.76rem;color:var(--muted);margin-top:10px}.list{display:grid;gap:10px}.row{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:17px;padding:10px}.thumb{width:62px;height:62px;border-radius:13px;background:#eee5e1;overflow:hidden;display:grid;place-items:center;color:var(--purple)}.thumb img{width:100%;height:100%;object-fit:cover}.row h4{margin:0 0 4px;font-size:.96rem}.row p{margin:0;color:var(--muted);font-size:.72rem}.row-actions{display:flex;gap:6px}.row-actions button{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 10px;cursor:pointer}.empty{padding:38px 16px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.stat{background:white;border:1px solid var(--line);border-radius:20px;padding:20px}.stat span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:900}.stat strong{display:block;font:700 2.1rem "Cormorant Garamond",serif;color:var(--purple);margin-top:5px}.preview{min-height:170px;border:1px dashed var(--line);border-radius:16px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:.8rem;background:#faf8f6}.preview img{width:100%;height:170px;object-fit:cover}
 .calendar-panel{display:grid;grid-template-columns:1.35fr .65fr;gap:20px}.cal-shell{background:white;border:1px solid var(--line);border-radius:24px;padding:20px}.cal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.cal-head h3{font-size:2rem;margin:0}.cal-navs{display:flex;gap:7px}.cal-nav{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:white;cursor:pointer;font-size:1.1rem}.week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.week span{text-align:center;color:var(--muted);font-size:.65rem;font-weight:900;padding:4px}.day{min-height:88px;border:1px solid var(--line);border-radius:14px;background:white;padding:9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;cursor:pointer;color:var(--ink);transition:.15s}.day:hover{border-color:var(--rose);transform:translateY(-1px)}.day.blank{border:0;background:transparent;cursor:default}.day.available{background:var(--greenbg);color:var(--green)}.day.full{background:var(--fullbg);color:var(--full)}.day.blocked{background:var(--blockedbg);color:var(--blocked)}.day.past{opacity:.46}.day.selected{outline:3px solid var(--purple);outline-offset:1px}.day b{font-size:.88rem}.day small{font-size:.56rem;text-transform:uppercase;font-weight:900;letter-spacing:.04em}.day em{font-style:normal;font-size:.62rem;color:inherit}.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:.7rem}.legend span{display:flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.dot.available{background:var(--green)}.dot.full{background:var(--full)}.dot.blocked{background:var(--blocked)}.date-card{background:white;border:1px solid var(--line);border-radius:24px;padding:22px;align-self:start;position:sticky;top:26px}.date-card h3{font-size:1.9rem;margin:0 0 4px}.date-card>p{margin:0 0 18px;color:var(--muted);font-size:.82rem}.date-summary{padding:12px;border-radius:14px;background:var(--paper);margin-bottom:15px}.date-summary strong{display:block;font-size:1rem}.date-summary span{font-size:.75rem;color:var(--muted)}.mobile{display:none}
 @media(max-width:980px){.grid,.calendar-panel{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.date-card{position:static}}@media(max-width:720px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:50;width:250px;transform:translateX(-100%);transition:.2s}.side.open{transform:translateX(0)}.main{padding:16px}.mobile{display:inline-flex}.top{align-items:start}.top h1{font-size:2.2rem}.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.row{grid-template-columns:52px 1fr}.thumb{width:52px;height:52px}.row-actions{grid-column:2}.day{min-height:66px;padding:6px}.day em{display:none}.week,.cal-grid{gap:4px}}
+.traffic-panel { max-width: 64rem; }
+.traffic-head, .traffic-controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.traffic-head { justify-content: space-between; align-items: center; }
+.traffic-head h2 { margin: 0; font-size: 1.8rem; }
+.traffic-total { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; color: var(--muted); font-size: .85rem; }
+.traffic-total strong { font-size: 1.4rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.traffic-panel > p { margin: .6rem 0 1rem; }
+.traffic-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.traffic-table th, .traffic-table td { padding: 12px 6px; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.traffic-table th:first-child, .traffic-table td:first-child { padding-left: 0; }
+.traffic-table th:nth-child(2), .traffic-table td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
+.traffic-table th:last-child, .traffic-table td:last-child { text-align: right; }
+.traffic-table thead { color: #66595e; font-size: .78rem; }
+.traffic-table th small { display: block; font-weight: 600; }
+@media (max-width: 480px) {
+  .traffic-panel { padding: 16px; }
+  .traffic-table { table-layout: fixed; font-size: .8rem; }
+  .traffic-table th:nth-child(2) { width: 18%; }
+  .traffic-table th:last-child { width: 40%; }
+}
 </style>
 </head>
 <body>
@@ -30,15 +50,44 @@
 <div class="app" id="app" hidden>
 <aside class="side" id="side">
   <div class="side-brand"><img src="/assets/crocheted-dream-logo.webp" alt=""><div><h2>A Crocheted<br>Dream</h2><small>Store admin</small></div></div>
-  <div class="nav"><button class="active" data-view="overview">Overview</button><button data-view="products">Products</button><button data-view="availability">Availability</button></div>
+  <div class="nav"><button class="active" data-view="overview">Overview</button><button data-view="products">Products</button><button data-view="availability">Availability</button><button data-view="traffic">Traffic</button></div>
   <button class="logout" id="logout">Sign out</button>
 </aside>
 <main class="main">
-<header class="top"><div><button class="btn mobile" id="menu">Menu</button><h1 id="title">Overview</h1><p>Private dashboard · changes publish to the live store.</p></div><span class="badge">Authenticated</span></header>
+<header class="top"><div><button class="btn mobile" id="menu">Menu</button><h1 id="title">Overview</h1><p id="dashboardHint">Private dashboard · changes publish to the live store.</p></div><span class="badge">Authenticated</span></header>
 
 <section class="view active" id="overview">
   <div class="stats"><div class="stat"><span>Products</span><strong id="statProducts">0</strong></div><div class="stat"><span>In stock</span><strong id="statStock">0</strong></div><div class="stat"><span>Made to order</span><strong id="statMto">0</strong></div></div>
   <div class="panel"><h3>Fresh catalogue</h3><p>Stock status is automatic: any quantity above zero shows In Stock; zero shows Made to Order.</p><div class="buttons"><button class="btn primary" data-jump="products">Add a product</button><button class="btn" type="button" id="runDiagnostics">Test D1 + R2</button></div><div class="status" id="diagnosticsStatus"></div></div>
+</section>
+
+<section class="view" id="traffic" aria-labelledby="trafficHeading">
+  <div class="panel traffic-panel">
+    <div class="traffic-head">
+      <div>
+        <h2 id="trafficHeading">Visits by source</h2>
+        <div class="traffic-total">Total visits <strong id="trafficTotal">…</strong></div>
+      </div>
+      <div class="traffic-controls">
+        <div class="field">
+          <label for="trafficDays">Period</label>
+          <select id="trafficDays">
+            <option value="1">Last 24 hours</option>
+            <option value="7" selected>Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+        <button class="btn" type="button" id="refreshTraffic">Refresh</button>
+      </div>
+    </div>
+    <p>Each visit is an arrival at the store. Direct or unknown includes apps that hide the source.</p>
+    <table class="traffic-table" aria-labelledby="trafficHeading">
+      <thead><tr><th scope="col">Source</th><th scope="col">Visits</th><th scope="col">Last visit <small>(Guyana time)</small></th></tr></thead>
+      <tbody id="trafficRows"></tbody>
+    </table>
+    <div class="status" id="trafficStatus" role="status"></div>
+  </div>
 </section>
 
 <section class="view" id="products">
@@ -104,8 +153,49 @@ function setAuth(ok){login.hidden=ok;app.hidden=!ok;login.style.display=ok?"none
 async function session(){try{await api("/api/admin/session");setAuth(true)}catch{setAuth(false);return}try{await loadProducts();await loadAvailabilityMonth()}catch(e){console.error(e)}}
 document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.target),s=document.getElementById("loginStatus");s.textContent="Signing in…";try{await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:fd.get("username"),password:fd.get("password")})});s.textContent="";setAuth(true);await loadProducts();await loadAvailabilityMonth()}catch(err){s.textContent=err.message}});
 document.getElementById("logout").addEventListener("click",async()=>{await api("/api/admin/logout",{method:"POST"}).catch(()=>{});location.reload()});
-function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===id));document.getElementById("title").textContent=id.charAt(0).toUpperCase()+id.slice(1);document.getElementById("side").classList.remove("open");if(id==="availability")loadAvailabilityMonth()}
+function show(id) {
+  document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === id));
+  document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === id));
+  document.getElementById("title").textContent = id.charAt(0).toUpperCase() + id.slice(1);
+  document.getElementById("dashboardHint").hidden = id === "traffic";
+  document.getElementById("side").classList.remove("open");
+  if (id === "availability") loadAvailabilityMonth();
+  if (id === "traffic") loadTraffic();
+}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.jump)));document.getElementById("menu").addEventListener("click",()=>document.getElementById("side").classList.toggle("open"));
+
+const trafficDays = document.getElementById("trafficDays");
+const visitTime = new Intl.DateTimeFormat("en-GY", {
+  timeZone: "America/Guyana", dateStyle: "medium", timeStyle: "short", hourCycle: "h23"
+});
+let trafficRequest = 0;
+async function loadTraffic() {
+  const request = ++trafficRequest;
+  const rows = document.getElementById("trafficRows");
+  const total = document.getElementById("trafficTotal");
+  const status = document.getElementById("trafficStatus");
+  rows.replaceChildren();
+  total.textContent = "…";
+  status.textContent = "Loading visits…";
+  try {
+    const {sources} = await api("/api/admin/traffic?days=" + trafficDays.value);
+    if (request !== trafficRequest) return;
+    let visits = 0;
+    for (const source of sources) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = source.source;
+      row.insertCell().textContent = source.visits.toLocaleString();
+      row.insertCell().textContent = visitTime.format(source.lastVisit * 1000);
+      visits += source.visits;
+    }
+    total.textContent = visits.toLocaleString();
+    status.textContent = sources.length ? "" : "No visits recorded for this period.";
+  } catch (error) {
+    if (request === trafficRequest) status.textContent = "Could not load visits. " + error.message;
+  }
+}
+trafficDays.addEventListener("change", loadTraffic);
+document.getElementById("refreshTraffic").addEventListener("click", loadTraffic);
 
 function updateStats(){document.getElementById("statProducts").textContent=products.length;document.getElementById("statStock").textContent=products.filter(p=>p.stockQuantity>0).length;document.getElementById("statMto").textContent=products.filter(p=>p.stockQuantity===0).length}
 async function loadProducts(){const d=await api("/api/admin/products");products=d.products||[];updateStats();renderProducts()}

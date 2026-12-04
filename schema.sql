@@ -37,4 +37,13 @@ CREATE TABLE IF NOT EXISTS availability (
 CREATE INDEX IF NOT EXISTS idx_availability_date
 ON availability (date);
 
+CREATE TABLE IF NOT EXISTS store_visits (
+  visit_id TEXT PRIMARY KEY NOT NULL,
+  source TEXT NOT NULL,
+  visited_at INTEGER NOT NULL DEFAULT (unixepoch())
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_store_visits_time_source
+ON store_visits (visited_at, source);
+
 -- Fresh database. No seed products and no migration/import data.
